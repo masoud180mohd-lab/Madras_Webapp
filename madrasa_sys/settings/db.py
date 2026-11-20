@@ -79,6 +79,7 @@ def build_databases(
 
     if config["ENGINE"] != "django.db.backends.sqlite3":
         config.setdefault("CONN_MAX_AGE", conn_max_age)
+        config.setdefault("CONN_HEALTH_CHECKS", True)
         config.setdefault("OPTIONS", {})
         if config["ENGINE"] == "django.db.backends.mysql":
             # Avoid strict surprises with older dumps; PA MySQL is utf8mb4 by default.

@@ -1,25 +1,16 @@
-databases:
-  - name: madrasa-db
-    databaseName: madrasa_db
-    user: madrasa_user
-    plan: free
-    region: oregon
-
-# NOTE: The web service is intentionally NOT declared here any more.
-# It is managed manually in the Render dashboard as `madrasa-webapp-oregon`
-# (region: oregon, runtime: python, plan: free). The old Blueprint-managed
-# service `madrasa-webapp` (Singapore) was deleted after the region cutover on
-# 2026-10-20. Declaring it here again would let a Blueprint sync recreate a
-# duplicate service, so Blueprint sync now owns only the database below.
+# NOTE: Both the web service (`madrasa-webapp-oregon`, Render Oregon free tier)
+# and the PostgreSQL database (`madrasa-db`, Neon.tech AWS US West 2 / Oregon
+# free tier — migrated from Render's expiring 30-day free Postgres on 2026-11-20)
+# are managed outside Blueprint sync so Blueprint does not recreate a duplicate
+# web service or an expiring Render free database.
 #
 # Manual web service settings (reference / disaster recovery):
 #   buildCommand: ./build.sh
 #   startCommand: gunicorn madrasa_sys.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --max-requests 1000 --max-requests-jitter 50
 #   healthCheckPath: /
 #   autoDeploy: true (branch: main)
-#   env vars: PYTHON_VERSION=3.12.7, RENDER_DB_REGION=oregon,
-#   DATABASE_URL=postgresql://madrasa_user:<password>@dpg-…-a/madrasa_db_njfe (internal host;
-#   Render appends a random suffix to the database name)
+#   env vars: PYTHON_VERSION=3.12.7, DB_CONN_MAX_AGE=60,
+#   DATABASE_URL=postgresql://neondb_owner:<password>@ep-patient-water-arg3o5l0.c-4.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 #   DJANGO_ENV=production, DJANGO_SETTINGS_MODULE=madrasa_sys.settings,
 #   PYTHONUNBUFFERED=1, DJANGO_SECRET_KEY=<secret>,
 #   DJANGO_ALLOWED_HOSTS=rasulillah.me,www.rasulillah.me,madrasa-webapp.onrender.com,.onrender.com,localhost,127.0.0.1,
