@@ -10,6 +10,7 @@ from .permissions import (
     CAP_VIEW_DIRECTORY,
     CAP_VIEW_STUDENTS,
     user_has_capability,
+    user_is_admin,
 )
 
 
@@ -29,6 +30,7 @@ def authz_flags(request):
         "anaweza_orodha": user_has_capability(user, CAP_VIEW_DIRECTORY),
         "anaweza_fuata_wazazi": user_has_capability(user, CAP_PARENT_CONTACT),
         "anaweza_hamisha_darasa": user_has_capability(user, CAP_PROMOTE_CLASS),
+        "ni_admin_madrasa": user_is_admin(user),
     }
 
 

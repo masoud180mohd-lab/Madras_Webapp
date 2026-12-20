@@ -58,6 +58,12 @@ from .contacts import (
 from .payments import ukurasa_malipo, weka_malipo, pakua_risiti
 from .pdfs import pakua_pdf_mahudhurio, pakua_pdf_sabaq
 from .registration import ukurasa_usajili, ongeza_somo
+from .edunexus import (
+    edunexus_export_walimu_preview,
+    edunexus_export_walimu_csv,
+    edunexus_export_wanafunzi_preview,
+    edunexus_export_wanafunzi_csv,
+)
 
 __all__ = [
     "link_callback",
@@ -118,4 +124,8 @@ __all__ = [
     "pakua_pdf_sabaq",
     "ukurasa_usajili",
     "ongeza_somo",
+    "edunexus_export_walimu_preview",
+    "edunexus_export_walimu_csv",
+    "edunexus_export_wanafunzi_preview",
+    "edunexus_export_wanafunzi_csv",
 ]

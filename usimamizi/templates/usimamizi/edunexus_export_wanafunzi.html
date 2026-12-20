@@ -1,0 +1,164 @@
+{% extends 'usimamizi/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'usimamizi/css/pages/edunexus_export.css' %}?v=20261220edunexus">
+{% endblock %}
+
+{% block page_eyebrow %}EduNexus TZ · Export{% endblock %}
+{% block title %}Export Students CSV (EduNexus) · Madrasatul Rasulillah{% endblock %}
+
+{% block maudhui %}
+<div class="edunexus-shell">
+    <header class="edunexus-hero">
+        <div>
+            <h1>Export Students CSV (EduNexus)</h1>
+            <p class="edunexus-hero-sub">
+                Pakua wanafunzi hai pekee tayari kwa kuingiza moja kwa moja kwenye <strong>EduNexus TZ</strong> bila uhariri wa mkono.
+            </p>
+        </div>
+        <div class="edunexus-actions">
+            <a href="{% url 'orodha_wanafunzi' %}{% if darasa_filter %}?darasa={{ darasa_filter }}{% endif %}" class="app-btn app-btn-outline">Rudi kwa Wanafunzi</a>
+            {% if export.batches|length == 1 %}
+                <a href="{% url 'edunexus_export_wanafunzi_csv' %}{% if darasa_filter %}?darasa={{ darasa_filter }}{% endif %}" class="app-btn app-btn-primary">
+                    Pakua {{ export.batches.0.filename }}
+                </a>
+            {% else %}
+                <a href="{% url 'edunexus_export_wanafunzi_csv' %}{% if darasa_filter %}?darasa={{ darasa_filter }}{% endif %}" class="app-btn app-btn-primary">
+                    Pakua Sehemu Zote (.zip)
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="edunexus-card">
+        <h2>Chuja kwa Darasa (Hiari)</h2>
+        <form method="get" class="edunexus-filter-row">
+            <select name="darasa" aria-label="Chagua darasa">
+                <option value="">Madarasa Yote (Wanafunzi Wote Hai)</option>
+                {% for d in madarasa %}
+                <option value="{{ d.id }}" {% if darasa_filter == d.id|stringformat:"s" %}selected{% endif %}>{{ d.jina }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="app-btn app-btn-primary">Sasisha Muhtasari</button>
+            {% if darasa_filter %}
+            <a href="{% url 'edunexus_export_wanafunzi' %}" class="app-btn app-btn-outline">Onyesha Yote</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <div class="edunexus-stats">
+        <div class="edunexus-stat-card">
+            <div class="edunexus-stat-label">Wanafunzi Hai (CSV)</div>
+            <div class="edunexus-stat-value">{{ export.total_exported }}</div>
+        </div>
+        <div class="edunexus-stat-card">
+            <div class="edunexus-stat-label">Madarasa Kwenye Faili</div>
+            <div class="edunexus-stat-value">{{ export.classes|length }}</div>
+        </div>
+        <div class="edunexus-stat-card">
+            <div class="edunexus-stat-label">Waliorukwa</div>
+            <div class="edunexus-stat-value{% if export.skipped %} is-warn{% endif %}">{{ export.skipped|length }}</div>
+        </div>
+        <div class="edunexus-stat-card">
+            <div class="edunexus-stat-label">Sehemu (Max {{ max_rows }} / {{ max_mb }}MB)</div>
+            <div class="edunexus-stat-value">{{ export.batches|length }}</div>
+        </div>
+    </div>
+
+    <section class="edunexus-notice" role="status">
+        <h2>Muhimu kabla ya kupakia kwenye EduNexus → Classes &amp; Subjects</h2>
+        {% if export.classes %}
+        <p>
+            Hakikisha madarasa haya (majina halisi kama yanavyoonekana hapa chini) tayari yameundwa kwenye <strong>EduNexus → Classes &amp; Subjects</strong> kabla ya ku-import faili la CSV:
+        </p>
+        <ul class="edunexus-pill-list">
+            {% for class_name, stream in export.classes %}
+            <li class="edunexus-pill">
+                <span>{{ class_name }}</span>
+                {% if stream %}<span class="edunexus-skip-reason">· Stream: {{ stream }}</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>Hakuna madarasa yaliyopatikana kwa uteuzi huu.</p>
+        {% endif %}
+    </section>
+
+    {% if export.skipped %}
+    <section class="edunexus-notice is-warning" role="alert">
+        <h2>Tahadhari: Wanafunzi waliorukwa ({{ export.skipped|length }})</h2>
+        <p>Wanafunzi wafuatao hawajajumuishwa kwenye CSV kwa sababu wanakosa taarifa za lazima za EduNexus:</p>
+        <ul class="edunexus-skip-list">
+            {% for item in export.skipped %}
+            <li class="edunexus-skip-item">
+                <div>
+                    <strong>{{ item.label }}</strong>
+                    <span class="edunexus-skip-reason">· {{ item.reason }}</span>
+                </div>
+                {% if item.obj_id %}
+                <a href="{% url 'hariri_mwanafunzi' item.obj_id %}" class="app-btn app-btn-outline app-btn-sm">Hariri</a>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="edunexus-card">
+        <h2>Faili za Kupakua</h2>
+        <p class="edunexus-muted">
+            Safu wima (Header): <span class="edunexus-code">{{ headers|join:"," }}</span> · Encoding: UTF-8 (BOM), CRLF
+        </p>
+        <div class="edunexus-download-grid">
+            {% for batch in export.batches %}
+            {% if export.batches|length > 1 %}
+            <a href="{% url 'edunexus_export_wanafunzi_csv' %}?{% if darasa_filter %}darasa={{ darasa_filter }}&amp;{% endif %}part={{ batch.part }}" class="app-btn app-btn-primary">
+                Pakua {{ batch.filename }} ({{ batch.row_count }} wanafunzi)
+            </a>
+            {% else %}
+            <a href="{% url 'edunexus_export_wanafunzi_csv' %}{% if darasa_filter %}?darasa={{ darasa_filter }}{% endif %}" class="app-btn app-btn-primary">
+                Pakua {{ batch.filename }} ({{ batch.row_count }} wanafunzi)
+            </a>
+            {% endif %}
+            {% endfor %}
+            {% if export.batches|length > 1 %}
+            <a href="{% url 'edunexus_export_wanafunzi_csv' %}{% if darasa_filter %}?darasa={{ darasa_filter }}{% endif %}" class="app-btn app-btn-outline">
+                Pakua Sehemu Zote ({{ export.batches|length }} faili .zip)
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="edunexus-card">
+        <h2>Muhtasari wa Data (Safu za Mwanzo)</h2>
+        {% if export.rows %}
+        <div class="edunexus-table-wrap">
+            <table class="edunexus-preview-table table-keep-scroll">
+                <thead>
+                    <tr>
+                        {% for col in headers %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in export.rows|slice:":15" %}
+                    <tr>
+                        {% for cell in row %}
+                        <td>{{ cell|default:"—" }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if export.total_exported > 15 %}
+        <p class="edunexus-muted">Inaonesha safu 15 za mwanzo kati ya {{ export.total_exported }}.</p>
+        {% endif %}
+        {% else %}
+        <p class="edunexus-muted">Hakuna mwanafunzi hai wa kuhamisha kwa kigezo hiki.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

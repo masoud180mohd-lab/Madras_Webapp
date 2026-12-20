@@ -262,6 +262,25 @@ def ruhusa_capability(*capabilities):
     return decorator
 
 
+def user_is_admin(user):
+    """True only for superusers, Django staff admins, or Mwalimu Mkuu."""
+    if not user or not user.is_authenticated:
+        return False
+    if user.is_superuser or user.is_staff:
+        return True
+    return get_user_cheo(user) == CHEO_MKUU
+
+
+def ruhusa_admin(view_func):
+    """Restrict a view strictly to administrators (superuser, staff, Mwalimu Mkuu)."""
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if user_is_admin(request.user):
+            return view_func(request, *args, **kwargs)
+        raise PermissionDenied
+    return wrapper
+
+
 def require_linked_mwalimu(request, redirect_to="mwanzo"):
     """
     Return linked Mwalimu or None after flashing a Swahili error.

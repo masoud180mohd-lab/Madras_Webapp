@@ -17,8 +17,15 @@
             </svg>
             Orodha ya Walimu na Viongozi
         </h2>
-        {% if anaweza_simamia_wanafunzi %}
-        <a href="{% url 'ongeza_mwalimu' %}" class="app-btn app-btn-primary">Sajili mwalimu</a>
+        {% if anaweza_simamia_wanafunzi or ni_admin_madrasa %}
+        <div class="orodha-page-actions">
+            {% if ni_admin_madrasa %}
+            <a href="{% url 'edunexus_export_walimu' %}" class="app-btn app-btn-outline">Export Teachers CSV (EduNexus)</a>
+            {% endif %}
+            {% if anaweza_simamia_wanafunzi %}
+            <a href="{% url 'ongeza_mwalimu' %}" class="app-btn app-btn-primary">Sajili mwalimu</a>
+            {% endif %}
+        </div>
         {% endif %}
     </div>
 

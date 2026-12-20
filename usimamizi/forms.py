@@ -467,6 +467,12 @@ class MwalimuCreateForm(forms.Form):
         label="Jina la ukoo",
         widget=forms.TextInput(attrs={"class": "app-input"}),
     )
+    email = forms.EmailField(
+        max_length=180,
+        required=False,
+        label="Barua pepe (Email)",
+        widget=forms.EmailInput(attrs={"class": "app-input", "autocomplete": "email"}),
+    )
     cheo = forms.ChoiceField(
         choices=Mwalimu._meta.get_field("cheo").choices,
         label="Cheo",
@@ -499,6 +505,7 @@ class MwalimuCreateForm(forms.Form):
                 password=data["password"],
                 first_name=data.get("first_name") or "",
                 last_name=data.get("last_name") or "",
+                email=(data.get("email") or "").strip().lower(),
             )
             mwalimu = Mwalimu(
                 user=user,
@@ -524,6 +531,12 @@ class MwalimuEditForm(forms.ModelForm):
         label="Jina la ukoo",
         widget=forms.TextInput(attrs={"class": "app-input"}),
     )
+    email = forms.EmailField(
+        max_length=180,
+        required=False,
+        label="Barua pepe (Email)",
+        widget=forms.EmailInput(attrs={"class": "app-input", "autocomplete": "email"}),
+    )
     is_active = forms.BooleanField(
         required=False,
         label="Akaunti hai (inaweza kuingia)",
@@ -548,6 +561,7 @@ class MwalimuEditForm(forms.ModelForm):
         user = self.instance.user
         self.fields["first_name"].initial = user.first_name
         self.fields["last_name"].initial = user.last_name
+        self.fields["email"].initial = user.email
         self.fields["is_active"].initial = user.is_active
         if "picha" in self.fields:
             self.fields["picha"].required = False
@@ -558,6 +572,7 @@ class MwalimuEditForm(forms.ModelForm):
         user = mwalimu.user
         user.first_name = self.cleaned_data.get("first_name") or ""
         user.last_name = self.cleaned_data.get("last_name") or ""
+        user.email = (self.cleaned_data.get("email") or "").strip().lower()
         user.is_active = bool(self.cleaned_data.get("is_active"))
         if commit:
             user.save()
